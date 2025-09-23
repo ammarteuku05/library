@@ -1,0 +1,387 @@
+definitions:
+  dto.BooksRequest:
+    description: Book data structure for API requests with validation constraints
+    properties:
+      amount:
+        example: 5
+        maximum: 1000
+        minimum: 1
+        type: integer
+      description:
+        example: A story of the fabulously wealthy Jay Gatsby
+        maxLength: 2000
+        minLength: 10
+        type: string
+      genre:
+        example: Fiction
+        maxLength: 50
+        minLength: 2
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      isbn:
+        example: "9780743273565"
+        type: string
+      language:
+        example: English
+        maxLength: 50
+        minLength: 2
+        type: string
+      pages:
+        example: 180
+        maximum: 10000
+        minimum: 1
+        type: integer
+      publisher:
+        example: Scribner
+        maxLength: 100
+        minLength: 2
+        type: string
+      status:
+        enum:
+        - active
+        - deactive
+        example: available
+        type: string
+      title:
+        example: The Great Gatsby
+        maxLength: 200
+        minLength: 1
+        type: string
+      year_of_publication:
+        example: 1925
+        maximum: 2100
+        minimum: 1000
+        type: integer
+    required:
+    - amount
+    - description
+    - genre
+    - isbn
+    - language
+    - pages
+    - publisher
+    - status
+    - title
+    - year_of_publication
+    type: object
+  dto.LoginUser:
+    description: User login credentials structure
+    properties:
+      email:
+        example: john.doe@example.com
+        type: string
+      password:
+        example: securePassword123
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.RegisterUser:
+    description: User registration data structure
+    properties:
+      email:
+        example: john.doe@example.com
+        type: string
+      full_name:
+        example: John Doe
+        type: string
+      password:
+        example: securePassword123
+        minLength: 6
+        type: string
+      role:
+        enum:
+        - admin
+        - user
+        example: user
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    - role
+    type: object
+  shared.Failed:
+    description: Standard error response structure
+    properties:
+      code:
+        example: 400
+        type: integer
+      error:
+        example: Invalid request parameters
+        type: string
+      message:
+        example: failed
+        type: string
+    type: object
+  shared.Success:
+    description: Standard success response structure
+    properties:
+      code:
+        example: 200
+        type: integer
+      data: {}
+      message:
+        example: success
+        type: string
+      meta: {}
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/books-api/delete/{id}:
+    delete:
+      description: Soft delete a book by setting its status to deactive (Admin only)
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book deleted successfully
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "403":
+          description: Admin access required
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      security:
+      - BearerAuth: []
+      summary: Delete book (soft delete)
+      tags:
+      - Books
+  /v1/books-api/get-all:
+    get:
+      description: Get all books with optional filtering, pagination, and sorting
+      parameters:
+      - description: Filter by title
+        in: query
+        name: title
+        type: string
+      - description: Filter by genre
+        in: query
+        name: genre
+        type: string
+      - description: Filter by language
+        in: query
+        name: language
+        type: string
+      - default: 1
+        description: 'Page number for pagination (default: 1)'
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: 'Number of records per page (default: 10, max: 100)'
+        in: query
+        maximum: 100
+        minimum: 1
+        name: per_page
+        type: integer
+      - default: title
+        description: Sort field (title, year_of_publication, created_at)
+        enum:
+        - title
+        - year_of_publication
+        - created_at
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Books retrieved successfully with pagination metadata
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request - invalid query parameters
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      security:
+      - BearerAuth: []
+      summary: Get all books
+      tags:
+      - Books
+  /v1/books-api/get/{id}:
+    get:
+      description: Get a specific book by ID
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book retrieved successfully
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      security:
+      - BearerAuth: []
+      summary: Get book by ID
+      tags:
+      - Books
+  /v1/books-api/insert:
+    post:
+      consumes:
+      - application/json
+      description: Insert a new book (Admin only)
+      parameters:
+      - description: Book data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.BooksRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book inserted successfully
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "403":
+          description: Admin access required
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      security:
+      - BearerAuth: []
+      summary: Insert new book
+      tags:
+      - Books
+  /v1/books-api/update:
+    put:
+      consumes:
+      - application/json
+      description: Update an existing book (Admin only)
+      parameters:
+      - description: Book data with ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.BooksRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book updated successfully
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "403":
+          description: Admin access required
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      security:
+      - BearerAuth: []
+      summary: Update book
+      tags:
+      - Books
+  /v1/user-api/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/shared.Failed'
+        "401":
+          description: Invalid credentials
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      summary: User login
+      tags:
+      - Authentication
+  /v1/user-api/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user account
+      parameters:
+      - description: User registration data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Registration successful
+          schema:
+            $ref: '#/definitions/shared.Success'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/shared.Failed'
+      summary: User registration
+      tags:
+      - Authentication
+swagger: "2.0"

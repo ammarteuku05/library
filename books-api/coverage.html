@@ -1,0 +1,2841 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>cmd: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">books-api/cmd/main.go (0.0%)</option>
+				
+				<option value="file1">books-api/controller/books.go (0.0%)</option>
+				
+				<option value="file2">books-api/controller/di.go (0.0%)</option>
+				
+				<option value="file3">books-api/controller/middleware.go (0.0%)</option>
+				
+				<option value="file4">books-api/controller/user.go (0.0%)</option>
+				
+				<option value="file5">books-api/di/init.go (0.0%)</option>
+				
+				<option value="file6">books-api/di/logger.go (0.0%)</option>
+				
+				<option value="file7">books-api/di/mysql.go (0.0%)</option>
+				
+				<option value="file8">books-api/docs/docs.go (0.0%)</option>
+				
+				<option value="file9">books-api/internal/entity/json.go (0.0%)</option>
+				
+				<option value="file10">books-api/internal/repository/books.go (94.3%)</option>
+				
+				<option value="file11">books-api/internal/repository/di.go (0.0%)</option>
+				
+				<option value="file12">books-api/internal/repository/mocks/books_repository.go (0.0%)</option>
+				
+				<option value="file13">books-api/internal/repository/mocks/user_repository.go (0.0%)</option>
+				
+				<option value="file14">books-api/internal/repository/user.go (95.0%)</option>
+				
+				<option value="file15">books-api/internal/service/books.go (0.0%)</option>
+				
+				<option value="file16">books-api/internal/service/di.go (0.0%)</option>
+				
+				<option value="file17">books-api/internal/service/user.go (0.0%)</option>
+				
+				<option value="file18">books-api/logger/logger.go (0.0%)</option>
+				
+				<option value="file19">books-api/shared/config/config.go (0.0%)</option>
+				
+				<option value="file20">books-api/shared/deps.go (0.0%)</option>
+				
+				<option value="file21">books-api/shared/errors/errors.go (0.0%)</option>
+				
+				<option value="file22">books-api/shared/pagination/pagination.go (0.0%)</option>
+				
+				<option value="file23">books-api/shared/response.go (0.0%)</option>
+				
+				<option value="file24">books-api/shared/validator.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "books-api/controller"
+        "books-api/di"
+        "books-api/docs"
+        "context"
+        "fmt"
+        "os"
+        "os/signal"
+        "syscall"
+        "time"
+
+        "github.com/labstack/echo"
+
+        "books-api/shared"
+)
+
+func main() <span class="cov0" title="0">{
+        // Initialize Swagger documentation
+        docs.SwaggerInfo.Title = "Books API"
+        docs.SwaggerInfo.Description = "A comprehensive library management API with authentication and book management features."
+        docs.SwaggerInfo.Version = "1.0"
+        docs.SwaggerInfo.Host = "localhost:3000"
+        docs.SwaggerInfo.BasePath = "/"
+        docs.SwaggerInfo.Schemes = []string{"http"}
+
+        err := di.Container.Invoke(func(deps shared.Deps, ch controller.Holder) error </span><span class="cov0" title="0">{
+                var (
+                        sig    = make(chan os.Signal, 1)
+                        app    = echo.New()
+                        parent = context.Background()
+                )
+
+                ch.SetupRoutes(app)
+                go func() </span><span class="cov0" title="0">{
+                        if err := app.Start(":3000"); err != nil </span><span class="cov0" title="0">{
+                                deps.Logger.Errorf("failed to start server %s", err)
+                                sig &lt;- syscall.SIGTERM
+                        }</span>
+                }()
+
+                <span class="cov0" title="0">signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+                &lt;-sig
+
+                deps.Logger.Info("shutdown app and closing resources ...")
+                ctx, cancel := context.WithTimeout(parent, 30*time.Second)
+                _ = app.Shutdown(ctx)
+                cancel()
+                deps.Logger.Info("application terminated ...")
+                return nil</span>
+        })
+
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                fmt.Println(err)
+                panic(err)</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package controller
+
+import (
+        "books-api/internal/service"
+        "books-api/shared"
+        "books-api/shared/dto"
+        "books-api/shared/errors"
+        "fmt"
+
+        "github.com/labstack/echo"
+)
+
+type (
+        //BooksApiController is
+        BooksApiController struct {
+                services service.Holder
+                deps     shared.Deps
+        }
+)
+
+// NewBooksApiController is
+func NewBooksApiController(services service.Holder, deps shared.Deps) (*BooksApiController, error) <span class="cov0" title="0">{
+        return &amp;BooksApiController{
+                services: services,
+                deps:     deps,
+        }, nil
+}</span>
+
+// InsertBooks godoc
+// @Summary Insert new book
+// @Description Insert a new book (Admin only)
+// @Tags Books
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.BooksRequest true "Book data"
+// @Success 200 {object} shared.Success "Book inserted successfully"
+// @Failure 400 {object} shared.Failed "Bad request"
+// @Failure 401 {object} shared.Failed "Unauthorized"
+// @Failure 403 {object} shared.Failed "Admin access required"
+// @Router /v1/books-api/insert [post]
+func (ctrl *BooksApiController) InsertBooks(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                bctx    = shared.NewEmptyContext(ctx)
+                context = bctx.Request().Context()
+                request = new(dto.BooksRequest)
+        )
+
+        if err := ctx.Bind(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrBindingRequest(err.Error()))
+        }</span>
+        <span class="cov0" title="0">if err := ctx.Validate(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrValidationRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">err := ctrl.services.BooksApiService.InsertBooks(context, request)
+        if err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(err)
+        }</span>
+
+        <span class="cov0" title="0">return bctx.Success(nil)</span>
+}
+
+// UpdateBooks godoc
+// @Summary Update book
+// @Description Update an existing book (Admin only)
+// @Tags Books
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.BooksRequest true "Book data with ID"
+// @Success 200 {object} shared.Success "Book updated successfully"
+// @Failure 400 {object} shared.Failed "Bad request"
+// @Failure 401 {object} shared.Failed "Unauthorized"
+// @Failure 403 {object} shared.Failed "Admin access required"
+// @Router /v1/books-api/update [put]
+func (ctrl *BooksApiController) UpdateBooks(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                bctx    = shared.NewEmptyContext(ctx)
+                context = bctx.Request().Context()
+                request = new(dto.BooksRequest)
+        )
+
+        if err := ctx.Bind(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrBindingRequest(err.Error()))
+        }</span>
+        <span class="cov0" title="0">if err := ctx.Validate(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrValidationRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">err := ctrl.services.BooksApiService.UpdateBooks(context, request)
+        if err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(err)
+        }</span>
+
+        <span class="cov0" title="0">return bctx.Success(nil)</span>
+}
+
+// GetBooks godoc
+// @Summary Get all books
+// @Description Get all books with optional filtering, pagination, and sorting
+// @Tags Books
+// @Produce json
+// @Security BearerAuth
+// @Param title query string false "Filter by title"
+// @Param genre query string false "Filter by genre"
+// @Param language query string false "Filter by language"
+// @Param page query int false "Page number for pagination (default: 1)" default(1) minimum(1)
+// @Param per_page query int false "Number of records per page (default: 10, max: 100)" default(10) minimum(1) maximum(100)
+// @Param sort query string false "Sort field (title, year_of_publication, created_at)" Enums(title,year_of_publication,created_at) default(title)
+// @Success 200 {object} shared.Success{data=dto.BooksListResponse} "Books retrieved successfully with pagination metadata"
+// @Failure 400 {object} shared.Failed "Bad request - invalid query parameters"
+// @Failure 401 {object} shared.Failed "Unauthorized"
+// @Router /v1/books-api/get-all [get]
+func (ctrl *BooksApiController) GetBooks(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                bctx    = shared.NewEmptyContext(ctx)
+                context = bctx.Request().Context()
+                request = new(dto.QueryFilterGetBooks)
+        )
+
+        pages := ctrl.deps.NewPaginationFromRequest(ctx.Request())
+        if err := ctx.Bind(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrBindingRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">if err := ctx.Validate(request); err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(errors.ErrValidationRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">request.PerPage = pages.Limit()
+        request.Page = pages.Offset()
+
+        fmt.Printf("request %+v", request.PerPage)
+        books, total, err := ctrl.services.BooksApiService.GetBooks(context, request)
+        if err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(err)
+        }</span>
+        <span class="cov0" title="0">pages.SetData(books, total)
+
+        return bctx.Success(pages)</span>
+}
+
+// GetBookById godoc
+// @Summary Get book by ID
+// @Description Get a specific book by ID
+// @Tags Books
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Book ID"
+// @Success 200 {object} shared.Success "Book retrieved successfully"
+// @Failure 401 {object} shared.Failed "Unauthorized"
+// @Failure 404 {object} shared.Failed "Book not found"
+// @Router /v1/books-api/get/{id} [get]
+func (ctrl *BooksApiController) GetBookById(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                bctx    = shared.NewEmptyContext(ctx)
+                context = bctx.Request().Context()
+        )
+
+        book, _, err := ctrl.services.BooksApiService.GetBookById(context, ctx.Param("id"))
+        if err != nil </span><span class="cov0" title="0">{
+                return bctx.Fail(err)
+        }</span>
+
+        <span class="cov0" title="0">return bctx.Success(book)</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package controller
+
+import (
+        "books-api/docs"
+        "books-api/shared"
+        "books-api/shared/errors"
+        "net/http"
+
+        "github.com/labstack/echo"
+        "github.com/labstack/echo/middleware"
+        "go.uber.org/dig"
+)
+
+type (
+        Holder struct {
+                dig.In
+
+                Deps shared.Deps
+
+                BooksApiController *BooksApiController
+                UserController     *UserController
+        }
+)
+
+func Register(container *dig.Container) error <span class="cov0" title="0">{
+        if err := container.Provide(NewBooksApiController); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if err := container.Provide(NewUserController); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (h *Holder) SetupRoutes(app *echo.Echo) <span class="cov0" title="0">{
+
+        app.Validator = h.Deps.CustomValidator
+        app.HTTPErrorHandler = h.ErrorHandler
+
+        app.Use(middleware.Recover())
+        app.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+                AllowOrigins: []string{"*"},
+                AllowMethods: []string{http.MethodGet, http.MethodPut, http.MethodPost, http.MethodDelete},
+        }))
+
+        // Swagger documentation route
+        app.GET("/swagger/*", func(c echo.Context) error </span><span class="cov0" title="0">{
+                path := c.Request().URL.Path
+                if path == "/swagger/" || path == "/swagger" </span><span class="cov0" title="0">{
+                        path = "/swagger/index.html"
+                }</span>
+
+                // Serve Swagger UI files
+                <span class="cov0" title="0">if path == "/swagger/index.html" </span><span class="cov0" title="0">{
+                        return c.HTML(200, getSwaggerHTML())
+                }</span>
+
+                <span class="cov0" title="0">if path == "/swagger/doc.json" </span><span class="cov0" title="0">{
+                        // Get the actual JSON content from the generated docs
+                        swaggerJSON := docs.SwaggerInfo.ReadDoc()
+                        c.Response().Header().Set("Content-Type", "application/json")
+                        return c.String(200, swaggerJSON)
+                }</span>
+
+                <span class="cov0" title="0">return c.JSON(404, map[string]string{"error": "Not found"})</span>
+        })
+
+        <span class="cov0" title="0">v1 := app.Group("/v1")
+        booksApiRoute := v1.Group("/books-api")
+        userApiRoute := v1.Group("/user-api")
+        userApiRoute.POST("/register", h.UserController.Register)
+        userApiRoute.POST("/login", h.UserController.Login)
+
+        booksApiRoute.Use(MustLoggedIn(h.Deps.Config.JwtSecret))
+        booksApiRoute.POST("/insert", h.BooksApiController.InsertBooks, AdminMiddleware())
+        booksApiRoute.PUT("/update", h.BooksApiController.UpdateBooks, AdminMiddleware())
+        booksApiRoute.GET("/get-all", h.BooksApiController.GetBooks)
+        booksApiRoute.GET("/get/:id", h.BooksApiController.GetBookById)</span>
+
+}
+
+func (h *Holder) ErrorHandler(err error, ctx echo.Context) <span class="cov0" title="0">{
+        var (
+                sctx, ok = ctx.(*shared.BooksApiContext)
+        )
+
+        if !ok </span><span class="cov0" title="0">{
+                sctx = shared.NewEmptyContext(ctx)
+        }</span>
+
+        <span class="cov0" title="0">e, ok := err.(*echo.HTTPError)
+        if ok </span><span class="cov0" title="0">{
+                msg, ok := e.Message.(string)
+                if !ok </span><span class="cov0" title="0">{
+                        msg = err.Error()
+                }</span>
+                <span class="cov0" title="0">err = errors.ErrBase.New(msg).WithProperty(errors.ErrCodeProperty, e.Code).WithProperty(errors.ErrHttpCodeProperty, e.Code)</span>
+        }
+
+        <span class="cov0" title="0">h.Deps.Logger.Errorf(
+                "path=%s error=%s",
+                sctx.Path(),
+                err,
+        )
+
+        _ = sctx.Fail(err)</span>
+}
+
+func getSwaggerHTML() string <span class="cov0" title="0">{
+        return `&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Books API Documentation&lt;/title&gt;
+    &lt;link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui.css" /&gt;
+    &lt;style&gt;
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+        body {
+            margin:0;
+            background: #fafafa;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div id="swagger-ui"&gt;&lt;/div&gt;
+    &lt;script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.js"&gt;&lt;/script&gt;
+    &lt;script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-standalone-preset.js"&gt;&lt;/script&gt;
+    &lt;script&gt;
+        window.onload = function() {
+            const ui = SwaggerUIBundle({
+                url: '/swagger/doc.json',
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl
+                ],
+                layout: "StandaloneLayout"
+            });
+        };
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package controller
+
+import (
+        "books-api/shared"
+        "books-api/shared/errors"
+        "crypto/sha256"
+        "crypto/subtle"
+        "strings"
+
+        "github.com/golang-jwt/jwt/v4"
+        "github.com/labstack/echo"
+)
+
+func MustLoggedIn(encryptionKey string) echo.MiddlewareFunc <span class="cov0" title="0">{
+        return func(next echo.HandlerFunc) echo.HandlerFunc </span><span class="cov0" title="0">{
+                return func(c echo.Context) error </span><span class="cov0" title="0">{
+                        authHeader := c.Request().Header.Get("Authorization")
+                        token, err := validateToken(authHeader, encryptionKey)
+                        pctx := shared.NewEmptyContext(c)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return pctx.Fail(errors.ErrSession)
+                        }</span>
+
+                        <span class="cov0" title="0">claims, ok := token.Claims.(jwt.MapClaims)
+                        if !ok </span><span class="cov0" title="0">{
+                                return pctx.Fail(errors.ErrSession)
+                        }</span>
+                        <span class="cov0" title="0">userID := string(claims["id"].(string))
+                        role := string(claims["role"].(string))
+
+                        c.Set("currentUser", userID)
+                        c.Set("role", role)
+                        return next(c)</span>
+                }
+        }
+}
+func AdminMiddleware() echo.MiddlewareFunc <span class="cov0" title="0">{
+        return func(next echo.HandlerFunc) echo.HandlerFunc </span><span class="cov0" title="0">{
+                return func(c echo.Context) error </span><span class="cov0" title="0">{
+                        pctx := shared.NewEmptyContext(c)
+                        role := c.Get("role").(string)
+                        if role != "admin" </span><span class="cov0" title="0">{
+                                return pctx.Fail(errors.ErrSession)
+                        }</span>
+
+                        <span class="cov0" title="0">return next(c)</span>
+                }
+        }
+}
+
+func validateToken(encodedToken, key string) (*jwt.Token, error) <span class="cov0" title="0">{
+        encodedToken = strings.TrimPrefix(encodedToken, "Bearer ")
+
+        token, err := jwt.Parse(encodedToken, func(encodedToken *jwt.Token) (interface{}, error) </span><span class="cov0" title="0">{
+                _, ok := encodedToken.Method.(*jwt.SigningMethodHMAC)
+
+                if !ok </span><span class="cov0" title="0">{
+                        return nil, errors.ErrSessionHeader
+                }</span>
+
+                <span class="cov0" title="0">return []byte(key), nil</span>
+        })
+
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                return token, err
+        }</span>
+
+        <span class="cov0" title="0">return token, nil</span>
+}
+
+// AuthInternal
+func AuthInternal(usernameExpected string, passwordExpected string) echo.MiddlewareFunc <span class="cov0" title="0">{
+        return func(next echo.HandlerFunc) echo.HandlerFunc </span><span class="cov0" title="0">{
+                return func(c echo.Context) error </span><span class="cov0" title="0">{
+
+                        usernameGot, passwordGot, ok := c.Request().BasicAuth()
+                        if ok </span><span class="cov0" title="0">{
+                                usernameGotHash := sha256.Sum256([]byte(usernameGot))
+                                passwordGotHash := sha256.Sum256([]byte(passwordGot))
+                                usernameExpectedHash := sha256.Sum256([]byte(usernameExpected))
+                                passwordExpectedHash := sha256.Sum256([]byte(passwordExpected))
+
+                                usernameMatch := (subtle.ConstantTimeCompare(usernameGotHash[:], usernameExpectedHash[:]) == 1)
+                                passwordMatch := (subtle.ConstantTimeCompare(passwordGotHash[:], passwordExpectedHash[:]) == 1)
+
+                                if usernameMatch &amp;&amp; passwordMatch </span><span class="cov0" title="0">{
+                                        return next(c)
+                                }</span>
+                        }
+
+                        // else return unauthorized
+                        <span class="cov0" title="0">return errors.ErrSession</span>
+
+                }
+        }
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package controller
+
+import (
+        "books-api/internal/service"
+        "books-api/shared"
+        "books-api/shared/dto"
+        "books-api/shared/errors"
+
+        "github.com/labstack/echo"
+)
+
+type (
+        //UserController is
+        UserController struct {
+                services service.Holder
+                deps     shared.Deps
+        }
+)
+
+// NewUserController is
+func NewUserController(services service.Holder, deps shared.Deps) (*UserController, error) <span class="cov0" title="0">{
+        return &amp;UserController{
+                services: services,
+                deps:     deps,
+        }, nil
+}</span>
+
+// Login godoc
+// @Summary User login
+// @Description Authenticate user and return JWT token
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param request body dto.LoginUser true "Login credentials"
+// @Success 200 {object} shared.Success "Login successful"
+// @Failure 400 {object} shared.Failed "Bad request"
+// @Failure 401 {object} shared.Failed "Invalid credentials"
+// @Router /v1/user-api/login [post]
+func (ctrl *UserController) Login(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                pctx    = shared.NewEmptyContext(ctx)
+                context = pctx.Request().Context()
+                request = new(dto.LoginUser)
+        )
+
+        if err := ctx.Bind(request); err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(errors.ErrBindingRequest(err.Error()))
+        }</span>
+        <span class="cov0" title="0">if err := ctx.Validate(request); err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(errors.ErrValidationRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">user, err := ctrl.services.UserService.LoginUser(context, request)
+        if err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(err)
+        }</span>
+
+        <span class="cov0" title="0">return pctx.Success(user)</span>
+}
+
+// Register godoc
+// @Summary User registration
+// @Description Register a new user account
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param request body dto.RegisterUser true "User registration data"
+// @Success 200 {object} shared.Success "Registration successful"
+// @Failure 400 {object} shared.Failed "Bad request"
+// @Router /v1/user-api/register [post]
+func (ctrl *UserController) Register(ctx echo.Context) error <span class="cov0" title="0">{
+        var (
+                pctx    = shared.NewEmptyContext(ctx)
+                context = pctx.Request().Context()
+                request = new(dto.RegisterUser)
+        )
+        if err := ctx.Bind(request); err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(errors.ErrBindingRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">if err := ctx.Validate(request); err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(errors.ErrValidationRequest(err.Error()))
+        }</span>
+
+        <span class="cov0" title="0">err := ctrl.services.UserService.RegisterUser(context, request)
+        if err != nil </span><span class="cov0" title="0">{
+                return pctx.Fail(err)
+        }</span>
+
+        <span class="cov0" title="0">return pctx.Success(nil)</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package di
+
+import (
+        "books-api/controller"
+        "books-api/internal/repository"
+        "books-api/internal/service"
+        shared "books-api/shared"
+        "books-api/shared/config"
+
+        "go.uber.org/dig"
+)
+
+var (
+        Container *dig.Container = dig.New()
+)
+
+func init() <span class="cov0" title="0">{
+        if err := Container.Provide(config.New); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := Container.Provide(NewOrm); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := shared.Register(Container); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := Container.Provide(NewLogger); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := service.Register(Container); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := repository.Register(Container); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">if err := controller.Register(Container); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package di
+
+import (
+        "books-api/shared/config"
+
+        "books-api/logger"
+)
+
+func NewLogger(config *config.Configuration) (logger.Logger, error) <span class="cov0" title="0">{
+        return logger.New(&amp;logger.Option{
+                Level:      logger.Level(config.LogLevel),
+                Formatter:  logger.Formatter(config.LogFormatter),
+                MaxSize:    config.LogMaxSize,
+                MaxBackups: config.LogMaxBackup,
+                MaxAge:     config.LogMaxAge,
+                Compress:   config.LogCompress,
+        })
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package di
+
+import (
+        "books-api/shared/config"
+        "fmt"
+        "log"
+        "os"
+        "time"
+
+        "gorm.io/driver/mysql"
+        "gorm.io/gorm"
+        "gorm.io/gorm/logger"
+)
+
+type (
+        MysqlOption struct {
+                ConnectionString                     string
+                MaxLifeTimeConnection                time.Duration
+                MaxIdleConnection, MaxOpenConnection int
+        }
+)
+
+func NewMysql(option *MysqlOption) (*gorm.DB, error) <span class="cov0" title="0">{
+        var (
+                opts = &amp;gorm.Config{
+                        Logger: logger.New(
+                                log.New(os.Stdout, "\r\n", log.LstdFlags), // io writer
+                                logger.Config{
+                                        SlowThreshold:             time.Second, // Slow SQL threshold
+                                        LogLevel:                  logger.Info, // Log level
+                                        IgnoreRecordNotFoundError: true,        // Ignore ErrRecordNotFound error for logger
+                                        ParameterizedQueries:      false,       // Include parameters in queries
+                                        Colorful:                  true,        // Enable color for better readability
+                                },
+                        ),
+                }
+        )
+
+        db, err := gorm.Open(mysql.Open(option.ConnectionString), opts)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">sql, err := db.DB()
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">sql.SetConnMaxLifetime(option.MaxLifeTimeConnection)
+        sql.SetMaxOpenConns(option.MaxOpenConnection)
+        sql.SetMaxIdleConns(option.MaxIdleConnection)
+
+        return db, nil</span>
+}
+
+func NewOrm(config *config.Configuration) (*gorm.DB, error) <span class="cov0" title="0">{
+        duration, err := time.ParseDuration(config.DbMaxLifeTimeConnection)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Build MySQL connection string with required parameters
+        <span class="cov0" title="0">connectionString := fmt.Sprintf(
+                "%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local",
+                config.DbUser,
+                config.DbPass,
+                config.DbHost,
+                config.DbPort,
+                config.DbName,
+        )
+
+        // Configure MySQL connection options
+        mysqlOptions := &amp;MysqlOption{
+                ConnectionString:      connectionString,
+                MaxOpenConnection:     config.DbMaxOpenConnection,
+                MaxIdleConnection:     config.DbMaxIdleConnection,
+                MaxLifeTimeConnection: duration,
+        }
+
+        return NewMysql(mysqlOptions)</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">// Package docs Code generated by swaggo/swag. DO NOT EDIT
+package docs
+
+import "github.com/swaggo/swag"
+
+const docTemplate = `{
+    "schemes": {{ marshal .Schemes }},
+    "swagger": "2.0",
+    "info": {
+        "description": "{{escape .Description}}",
+        "title": "{{.Title}}",
+        "contact": {},
+        "version": "{{.Version}}"
+    },
+    "host": "{{.Host}}",
+    "basePath": "{{.BasePath}}",
+    "paths": {
+        "/v1/books-api/get-all": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get all books with optional filtering, pagination, and sorting",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Get all books",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by title",
+                        "name": "title",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by genre",
+                        "name": "genre",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by language",
+                        "name": "language",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number for pagination (default: 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Number of records per page (default: 10, max: 100)",
+                        "name": "per_page",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "title",
+                            "year_of_publication",
+                            "created_at"
+                        ],
+                        "type": "string",
+                        "default": "title",
+                        "description": "Sort field (title, year_of_publication, created_at)",
+                        "name": "sort",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Books retrieved successfully with pagination metadata",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/shared.Success"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.BooksListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/books-api/get/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get a specific book by ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Get book by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Book ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Book retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Success"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "404": {
+                        "description": "Book not found",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/books-api/insert": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Insert a new book (Admin only)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Insert new book",
+                "parameters": [
+                    {
+                        "description": "Book data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.BooksRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Book inserted successfully",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Success"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "403": {
+                        "description": "Admin access required",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/books-api/update": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update an existing book (Admin only)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Update book",
+                "parameters": [
+                    {
+                        "description": "Book data with ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.BooksRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Book updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Success"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "403": {
+                        "description": "Admin access required",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/user-api/login": {
+            "post": {
+                "description": "Authenticate user and return JWT token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User login",
+                "parameters": [
+                    {
+                        "description": "Login credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.LoginUser"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Success"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/user-api/register": {
+            "post": {
+                "description": "Register a new user account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User registration",
+                "parameters": [
+                    {
+                        "description": "User registration data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.RegisterUser"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Registration successful",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Success"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.Failed"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "dto.BooksListResponse": {
+            "description": "Paginated response containing books data and pagination metadata",
+            "type": "object",
+            "properties": {
+                "items": {},
+                "page": {
+                    "type": "integer"
+                },
+                "per_page": {
+                    "type": "integer"
+                },
+                "total_data": {
+                    "type": "integer"
+                },
+                "total_page": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.BooksRequest": {
+            "description": "Book data structure for API requests with validation constraints",
+            "type": "object",
+            "required": [
+                "amount",
+                "description",
+                "genre",
+                "isbn",
+                "language",
+                "pages",
+                "publisher",
+                "status",
+                "title",
+                "year_of_publication"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 1,
+                    "example": 5
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "minLength": 10,
+                    "example": "A story of the fabulously wealthy Jay Gatsby"
+                },
+                "genre": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2,
+                    "example": "Fiction"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "isbn": {
+                    "type": "string",
+                    "example": "9780743273565"
+                },
+                "language": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2,
+                    "example": "English"
+                },
+                "pages": {
+                    "type": "integer",
+                    "maximum": 10000,
+                    "minimum": 1,
+                    "example": 180
+                },
+                "publisher": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "example": "Scribner"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "deactive"
+                    ],
+                    "example": "available"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "example": "The Great Gatsby"
+                },
+                "year_of_publication": {
+                    "type": "integer",
+                    "maximum": 2100,
+                    "minimum": 1000,
+                    "example": 1925
+                }
+            }
+        },
+        "dto.LoginUser": {
+            "description": "User login credentials structure",
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "john.doe@example.com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "securePassword123"
+                }
+            }
+        },
+        "dto.RegisterUser": {
+            "description": "User registration data structure",
+            "type": "object",
+            "required": [
+                "email",
+                "full_name",
+                "password",
+                "role"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "john.doe@example.com"
+                },
+                "full_name": {
+                    "type": "string",
+                    "example": "John Doe"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "securePassword123"
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "admin",
+                        "user"
+                    ],
+                    "example": "user"
+                }
+            }
+        },
+        "shared.Failed": {
+            "description": "Standard error response structure",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 400
+                },
+                "error": {
+                    "type": "string",
+                    "example": "Invalid request parameters"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "failed"
+                }
+            }
+        },
+        "shared.Success": {
+            "description": "Standard success response structure",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "success"
+                },
+                "meta": {}
+            }
+        }
+    }
+}`
+
+// SwaggerInfo holds exported Swagger Info so clients can modify it
+var SwaggerInfo = &amp;swag.Spec{
+        Version:          "",
+        Host:             "",
+        BasePath:         "",
+        Schemes:          []string{},
+        Title:            "",
+        Description:      "",
+        InfoInstanceName: "swagger",
+        SwaggerTemplate:  docTemplate,
+        LeftDelim:        "{{",
+        RightDelim:       "}}",
+}
+
+func init() <span class="cov0" title="0">{
+        swag.Register(SwaggerInfo.InstanceName(), SwaggerInfo)
+}</span>
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package entity
+
+import (
+        "database/sql/driver"
+        "encoding/json"
+        "errors"
+        "fmt"
+)
+
+//JSON type is
+type JSON json.RawMessage
+
+// Scan scan value into Jsonb, implements sql.Scanner interface
+func (j *JSON) Scan(value interface{}) error <span class="cov0" title="0">{
+        bytes, ok := value.([]byte)
+        if !ok </span><span class="cov0" title="0">{
+                return errors.New(fmt.Sprint("Failed to unmarshal JSONB value:", value))
+        }</span>
+
+        <span class="cov0" title="0">result := json.RawMessage{}
+        err := json.Unmarshal(bytes, &amp;result)
+        *j = JSON(result)
+        return err</span>
+}
+
+// Value return json value, implement driver.Valuer interface
+func (j JSON) Value() (driver.Value, error) <span class="cov0" title="0">{
+        if len(j) == 0 </span><span class="cov0" title="0">{
+                return nil, nil
+        }</span>
+        <span class="cov0" title="0">return json.RawMessage(j).MarshalJSON()</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package repository
+
+import (
+        "books-api/internal/entity"
+        "books-api/shared"
+        "books-api/shared/dto"
+        "books-api/shared/errors"
+        "context"
+        "fmt"
+
+        "gorm.io/gorm"
+)
+
+//go:generate mockery --name BooksRepository --case snake --output ./mocks --disable-version-string --with-expecter
+type (
+        // BooksRepository is
+        BooksRepository interface {
+                Insert(ctx context.Context, req entity.Books) error
+                GetById(ctx context.Context, id string) (*entity.Books, bool, error)
+                GetByISBN(ctx context.Context, isbn string) (*entity.Books, bool, error)
+                GetAll(ctx context.Context, query *dto.QueryFilterGetBooks) (*[]entity.Books, int, error)
+                Updates(ctx context.Context, id string, mapUpdate map[string]interface{}) error
+        }
+
+        bookImpl struct {
+                shared.Deps
+        }
+)
+
+// NewBooksRepository is
+func NewBooksRepository(deps shared.Deps) BooksRepository <span class="cov0" title="0">{
+        return &amp;bookImpl{Deps: deps}
+}</span>
+
+func (s *bookImpl) Insert(ctx context.Context, req entity.Books) error <span class="cov8" title="1">{
+        if err := s.DB.Create(&amp;req).Error; err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (s *bookImpl) GetAll(ctx context.Context, query *dto.QueryFilterGetBooks) (*[]entity.Books, int, error) <span class="cov8" title="1">{
+        var (
+                count int64
+                books []entity.Books
+        )
+
+        q := s.DB.Model(&amp;books).Where("status =?", entity.StatusBookActive)
+
+        if query.Title != "" </span><span class="cov8" title="1">{
+                q.Where("title LIKE (?)", fmt.Sprintf("%%%s%%", query.Title))
+        }</span>
+
+        <span class="cov8" title="1">if query.Genre != "" </span><span class="cov8" title="1">{
+                q.Where("genre LIKE (?)", fmt.Sprintf("%%%s%%", query.Genre))
+        }</span>
+
+        <span class="cov8" title="1">if query.Language != "" </span><span class="cov8" title="1">{
+                q.Where("language LIKE (?)", fmt.Sprintf("%%%s%%", query.Language))
+        }</span>
+
+        <span class="cov8" title="1">if query.Sort == "" </span><span class="cov0" title="0">{
+                query.Sort = "DESC"
+        }</span>
+
+        <span class="cov8" title="1">if err := q.Count(&amp;count).Error; err != nil </span><span class="cov8" title="1">{
+                return nil, 0, err
+        }</span>
+
+        <span class="cov8" title="1">if err := q.Limit(query.PerPage).Offset(query.Page).Order(fmt.Sprintf("created_at %s", query.Sort)).Scan(&amp;books).Error; err != nil </span><span class="cov8" title="1">{
+                return nil, 0, err
+        }</span>
+
+        <span class="cov8" title="1">return &amp;books, int(count), nil</span>
+
+}
+
+func (s *bookImpl) GetById(ctx context.Context, id string) (*entity.Books, bool, error) <span class="cov8" title="1">{
+        var (
+                err  error
+                book *entity.Books
+        )
+
+        if err = s.DB.Where("id = ?", id).First(&amp;book).Error; err != nil </span><span class="cov8" title="1">{
+                if err == gorm.ErrRecordNotFound </span><span class="cov8" title="1">{
+                        return nil, false, errors.ErrRecordNotFound
+                }</span>
+                <span class="cov8" title="1">return nil, false, err</span>
+        }
+
+        <span class="cov8" title="1">return book, true, nil</span>
+}
+
+func (s *bookImpl) GetByISBN(ctx context.Context, isbn string) (*entity.Books, bool, error) <span class="cov8" title="1">{
+        var (
+                err  error
+                book *entity.Books
+        )
+
+        if err = s.DB.Where("isbn = ?", isbn).First(&amp;book).Error; err != nil </span><span class="cov8" title="1">{
+                if err == gorm.ErrRecordNotFound </span><span class="cov8" title="1">{
+                        return nil, false, errors.ErrRecordNotFound
+                }</span>
+                <span class="cov8" title="1">return nil, false, err</span>
+        }
+
+        <span class="cov8" title="1">return book, true, nil</span>
+}
+
+func (repos *bookImpl) Updates(ctx context.Context, id string, mapUpdate map[string]interface{}) error <span class="cov8" title="1">{
+        var (
+                err  error
+                book entity.Books
+        )
+
+        if err = repos.DB.Model(&amp;book).Where("id = ? AND status=?", id, entity.StatusBookActive).Updates(mapUpdate).Error; err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package repository
+
+import "go.uber.org/dig"
+
+type (
+        //Holder is
+        Holder struct {
+                dig.In
+
+                BooksRepository BooksRepository
+                UserRepository  UserRepository
+        }
+)
+
+// Register is
+func Register(container *dig.Container) error <span class="cov0" title="0">{
+        if err := container.Provide(NewBooksRepository); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if err := container.Provide(NewUserRepository); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">// Code generated by mockery v2.40.1. DO NOT EDIT.
+
+package mocks
+
+import (
+        "books-api/internal/entity"
+        "books-api/shared/dto"
+        "context"
+
+        "github.com/stretchr/testify/mock"
+)
+
+// BooksRepository is an autogenerated mock type for the BooksRepository type
+type BooksRepository struct {
+        mock.Mock
+}
+
+// GetAll provides a mock function with given fields: ctx, query
+func (_m *BooksRepository) GetAll(ctx context.Context, query *dto.QueryFilterGetBooks) (*[]entity.Books, int, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, query)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for GetAll")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *[]entity.Books
+        var r1 int
+        var r2 error
+        if rf, ok := ret.Get(0).(func(context.Context, *dto.QueryFilterGetBooks) (*[]entity.Books, int, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, query)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, *dto.QueryFilterGetBooks) *[]entity.Books); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, query)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*[]entity.Books)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, *dto.QueryFilterGetBooks) int); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, query)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Get(1).(int)
+        }</span>
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(2).(func(context.Context, *dto.QueryFilterGetBooks) error); ok </span><span class="cov0" title="0">{
+                r2 = rf(ctx, query)
+        }</span> else<span class="cov0" title="0"> {
+                r2 = ret.Error(2)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1, r2</span>
+}
+
+// GetById provides a mock function with given fields: ctx, id
+func (_m *BooksRepository) GetById(ctx context.Context, id string) (*entity.Books, bool, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, id)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for GetById")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *entity.Books
+        var r1 bool
+        var r2 error
+        if rf, ok := ret.Get(0).(func(context.Context, string) (*entity.Books, bool, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, id)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, string) *entity.Books); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*entity.Books)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, string) bool); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Get(1).(bool)
+        }</span>
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(2).(func(context.Context, string) error); ok </span><span class="cov0" title="0">{
+                r2 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                r2 = ret.Error(2)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1, r2</span>
+}
+
+// GetByISBN provides a mock function with given fields: ctx, isbn
+func (_m *BooksRepository) GetByISBN(ctx context.Context, isbn string) (*entity.Books, bool, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, isbn)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for GetByISBN")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *entity.Books
+        var r1 bool
+        var r2 error
+        if rf, ok := ret.Get(0).(func(context.Context, string) (*entity.Books, bool, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, isbn)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, string) *entity.Books); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, isbn)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*entity.Books)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, string) bool); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, isbn)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Get(1).(bool)
+        }</span>
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(2).(func(context.Context, string) error); ok </span><span class="cov0" title="0">{
+                r2 = rf(ctx, isbn)
+        }</span> else<span class="cov0" title="0"> {
+                r2 = ret.Error(2)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1, r2</span>
+}
+
+// Insert provides a mock function with given fields: ctx, req
+func (_m *BooksRepository) Insert(ctx context.Context, req entity.Books) error <span class="cov0" title="0">{
+        ret := _m.Called(ctx, req)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for Insert")</span>
+        }
+
+        <span class="cov0" title="0">var r0 error
+        if rf, ok := ret.Get(0).(func(context.Context, entity.Books) error); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, req)
+        }</span> else<span class="cov0" title="0"> {
+                r0 = ret.Error(0)
+        }</span>
+
+        <span class="cov0" title="0">return r0</span>
+}
+
+// Updates provides a mock function with given fields: ctx, id, mapUpdate
+func (_m *BooksRepository) Updates(ctx context.Context, id string, mapUpdate map[string]interface{}) error <span class="cov0" title="0">{
+        ret := _m.Called(ctx, id, mapUpdate)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for Updates")</span>
+        }
+
+        <span class="cov0" title="0">var r0 error
+        if rf, ok := ret.Get(0).(func(context.Context, string, map[string]interface{}) error); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, id, mapUpdate)
+        }</span> else<span class="cov0" title="0"> {
+                r0 = ret.Error(0)
+        }</span>
+
+        <span class="cov0" title="0">return r0</span>
+}
+
+// NewBooksRepository creates a new instance of BooksRepository. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+func NewBooksRepository(t interface {
+        mock.TestingT
+        Cleanup(func())
+}) *BooksRepository <span class="cov0" title="0">{
+        mock := &amp;BooksRepository{}
+        mock.Mock.Test(t)
+
+        t.Cleanup(func() </span><span class="cov0" title="0">{ mock.AssertExpectations(t) }</span>)
+
+        <span class="cov0" title="0">return mock</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">// Code generated by mockery v2.40.1. DO NOT EDIT.
+
+package mocks
+
+import (
+        "books-api/internal/entity"
+        "context"
+
+        "github.com/stretchr/testify/mock"
+)
+
+// UserRepository is an autogenerated mock type for the UserRepository type
+type UserRepository struct {
+        mock.Mock
+}
+
+// Create provides a mock function with given fields: ctx, user
+func (_m *UserRepository) Create(ctx context.Context, user *entity.User) error <span class="cov0" title="0">{
+        ret := _m.Called(ctx, user)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for Create")</span>
+        }
+
+        <span class="cov0" title="0">var r0 error
+        if rf, ok := ret.Get(0).(func(context.Context, *entity.User) error); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, user)
+        }</span> else<span class="cov0" title="0"> {
+                r0 = ret.Error(0)
+        }</span>
+
+        <span class="cov0" title="0">return r0</span>
+}
+
+// FindByEmail provides a mock function with given fields: ctx, email
+func (_m *UserRepository) FindByEmail(ctx context.Context, email string) (*entity.User, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, email)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for FindByEmail")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *entity.User
+        var r1 error
+        if rf, ok := ret.Get(0).(func(context.Context, string) (*entity.User, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, email)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, string) *entity.User); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, email)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*entity.User)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, string) error); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, email)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Error(1)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1</span>
+}
+
+// FindByID provides a mock function with given fields: ctx, id
+func (_m *UserRepository) FindByID(ctx context.Context, id string) (*entity.User, bool, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, id)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for FindByID")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *entity.User
+        var r1 bool
+        var r2 error
+        if rf, ok := ret.Get(0).(func(context.Context, string) (*entity.User, bool, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, id)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, string) *entity.User); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*entity.User)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, string) bool); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Get(1).(bool)
+        }</span>
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(2).(func(context.Context, string) error); ok </span><span class="cov0" title="0">{
+                r2 = rf(ctx, id)
+        }</span> else<span class="cov0" title="0"> {
+                r2 = ret.Error(2)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1, r2</span>
+}
+
+// UpdateByID provides a mock function with given fields: ctx, id, dataUpdate
+func (_m *UserRepository) UpdateByID(ctx context.Context, id string, dataUpdate map[string]interface{}) (*entity.User, error) <span class="cov0" title="0">{
+        ret := _m.Called(ctx, id, dataUpdate)
+
+        if len(ret) == 0 </span><span class="cov0" title="0">{
+                panic("no return value specified for UpdateByID")</span>
+        }
+
+        <span class="cov0" title="0">var r0 *entity.User
+        var r1 error
+        if rf, ok := ret.Get(0).(func(context.Context, string, map[string]interface{}) (*entity.User, error)); ok </span><span class="cov0" title="0">{
+                return rf(ctx, id, dataUpdate)
+        }</span>
+        <span class="cov0" title="0">if rf, ok := ret.Get(0).(func(context.Context, string, map[string]interface{}) *entity.User); ok </span><span class="cov0" title="0">{
+                r0 = rf(ctx, id, dataUpdate)
+        }</span> else<span class="cov0" title="0"> {
+                if ret.Get(0) != nil </span><span class="cov0" title="0">{
+                        r0 = ret.Get(0).(*entity.User)
+                }</span>
+        }
+
+        <span class="cov0" title="0">if rf, ok := ret.Get(1).(func(context.Context, string, map[string]interface{}) error); ok </span><span class="cov0" title="0">{
+                r1 = rf(ctx, id, dataUpdate)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Error(1)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1</span>
+}
+
+// NewUserRepository creates a new instance of UserRepository. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+func NewUserRepository(t interface {
+        mock.TestingT
+        Cleanup(func())
+}) *UserRepository <span class="cov0" title="0">{
+        mock := &amp;UserRepository{}
+        mock.Mock.Test(t)
+
+        t.Cleanup(func() </span><span class="cov0" title="0">{ mock.AssertExpectations(t) }</span>)
+
+        <span class="cov0" title="0">return mock</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package repository
+
+import (
+        "books-api/internal/entity"
+        "books-api/shared"
+        "context"
+
+        "gorm.io/gorm"
+)
+
+//go:generate mockery --name UserRepository --case snake --output ./mocks --disable-version-string --with-expecter
+type (
+        // UserRepository is
+        UserRepository interface {
+                Create(ctx context.Context, user *entity.User) error
+                FindByID(ctx context.Context, ID string) (*entity.User, bool, error)
+                UpdateByID(ctx context.Context, ID string, dataUpdate map[string]interface{}) (*entity.User, error)
+                FindByEmail(ctx context.Context, email string) (*entity.User, error)
+        }
+
+        userImpl struct {
+                shared.Deps
+        }
+)
+
+func NewUserRepository(deps shared.Deps) UserRepository <span class="cov0" title="0">{
+        return &amp;userImpl{Deps: deps}
+}</span>
+
+func (r *userImpl) Create(ctx context.Context, user *entity.User) error <span class="cov8" title="1">{
+        if err := r.DB.Create(&amp;user).Error; err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (r *userImpl) FindByID(ctx context.Context, id string) (*entity.User, bool, error) <span class="cov8" title="1">{
+        var (
+                err  error
+                user *entity.User
+        )
+
+        if err = r.DB.Where("id = ?", id).First(&amp;user).Error; err != nil </span><span class="cov8" title="1">{
+                if err == gorm.ErrRecordNotFound </span><span class="cov8" title="1">{
+                        return nil, false, nil
+                }</span>
+                <span class="cov8" title="1">return nil, false, err</span>
+        }
+
+        <span class="cov8" title="1">return user, true, nil</span>
+}
+
+func (r *userImpl) UpdateByID(ctx context.Context, id string, dataUpdate map[string]interface{}) (*entity.User, error) <span class="cov8" title="1">{
+
+        var user *entity.User
+
+        if err := r.DB.Model(&amp;user).Where("id = ?", id).Updates(dataUpdate).Error; err != nil </span><span class="cov8" title="1">{
+                return user, err
+        }</span>
+
+        <span class="cov8" title="1">if err := r.DB.Where("id = ?", id).Find(&amp;user).Error; err != nil </span><span class="cov8" title="1">{
+                return user, err
+        }</span>
+
+        <span class="cov8" title="1">return user, nil</span>
+}
+
+func (r *userImpl) FindByEmail(ctx context.Context, email string) (*entity.User, error) <span class="cov8" title="1">{
+        var user *entity.User
+
+        if err := r.DB.Where("email = ?", email).Find(&amp;user).Error; err != nil </span><span class="cov8" title="1">{
+                return user, err
+        }</span>
+
+        <span class="cov8" title="1">return user, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package service
+
+import (
+        "books-api/internal/entity"
+        "books-api/internal/repository"
+        "books-api/shared"
+        "books-api/shared/dto"
+        "books-api/shared/errors"
+        "context"
+        "fmt"
+        "time"
+
+        "github.com/google/uuid"
+)
+
+type (
+        // BooksApiService is
+        BooksApiService interface {
+                InsertBooks(ctx context.Context, req *dto.BooksRequest) error
+                UpdateBooks(ctx context.Context, req *dto.BooksRequest) error
+                GetBooks(ctx context.Context, req *dto.QueryFilterGetBooks) (*[]entity.Books, int, error)
+                GetBookById(ctx context.Context, id string) (*entity.Books, bool, error)
+        }
+
+        booksApiImpl struct {
+                repo repository.Holder
+                deps shared.Deps
+        }
+)
+
+// NewBooksApiService is
+func NewBooksApiService(repo repository.Holder, deps shared.Deps) BooksApiService <span class="cov0" title="0">{
+        return &amp;booksApiImpl{
+                repo: repo,
+                deps: deps,
+        }
+}</span>
+
+func (s *booksApiImpl) InsertBooks(ctx context.Context, req *dto.BooksRequest) error <span class="cov0" title="0">{
+        book, check, err := s.repo.BooksRepository.GetByISBN(ctx, req.ISBN)
+        if err != errors.ErrRecordNotFound &amp;&amp; err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if check </span><span class="cov0" title="0">{
+                err = s.repo.BooksRepository.Updates(ctx, book.ID, map[string]interface{}{
+                        "amount":     book.Amount + req.Amount,
+                        "updated_at": time.Now(),
+                })
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        } else<span class="cov0" title="0"> {
+                fmt.Println("kesini ngk")
+                id := uuid.NewString()
+                err = s.repo.BooksRepository.Insert(ctx, entity.Books{
+                        ID:                id,
+                        Status:            entity.StatusBookActive,
+                        Title:             req.Title,
+                        YearOfPublication: req.YearOfPublication,
+                        ISBN:              req.ISBN,
+                        Description:       req.Description,
+                        Genre:             req.Genre,
+                        Pages:             req.Pages,
+                        Language:          req.Language,
+                        Publisher:         req.Publisher,
+                        Amount:            req.Amount,
+                        CreatedAt:         time.Now(),
+                        UpdatedAt:         time.Now(),
+                })
+
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *booksApiImpl) UpdateBooks(ctx context.Context, req *dto.BooksRequest) error <span class="cov0" title="0">{
+        err := s.repo.BooksRepository.Updates(ctx, req.ID, map[string]interface{}{
+                "title":               req.Title,
+                "year_of_publication": req.YearOfPublication,
+                "isbn":                req.ISBN,
+                "description":         req.Description,
+                "genre":               req.Genre,
+                "pages":               req.Pages,
+                "language":            req.Language,
+                "publisher":           req.Publisher,
+                "amount":              req.Amount,
+                "updated_at":          time.Now(),
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *booksApiImpl) GetBooks(ctx context.Context, req *dto.QueryFilterGetBooks) (*[]entity.Books, int, error) <span class="cov0" title="0">{
+        fmt.Printf("req %+v", req)
+        return s.repo.BooksRepository.GetAll(ctx, req)
+}</span>
+
+func (s *booksApiImpl) GetBookById(ctx context.Context, id string) (*entity.Books, bool, error) <span class="cov0" title="0">{
+        return s.repo.BooksRepository.GetById(ctx, id)
+}</span>
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package service
+
+import "go.uber.org/dig"
+
+type (
+        Holder struct {
+                dig.In
+                BooksApiService BooksApiService
+                UserService     UserService
+        }
+)
+
+func Register(container *dig.Container) error <span class="cov0" title="0">{
+        if err := container.Provide(NewBooksApiService); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if err := container.Provide(NewUserService); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package service
+
+import (
+        "books-api/internal/entity"
+        "books-api/internal/repository"
+        "books-api/shared"
+        "books-api/shared/dto"
+        "context"
+        "errors"
+        "time"
+
+        "github.com/golang-jwt/jwt"
+        "github.com/google/uuid"
+        "golang.org/x/crypto/bcrypt"
+)
+
+type (
+        // UserService is
+        UserService interface {
+                RegisterUser(ctx context.Context, req *dto.RegisterUser) error
+                LoginUser(ctx context.Context, req *dto.LoginUser) (string, error)
+        }
+
+        userImpl struct {
+                repo repository.Holder
+                deps shared.Deps
+        }
+)
+
+// NewPaymentService is
+func NewUserService(repo repository.Holder, deps shared.Deps) UserService <span class="cov0" title="0">{
+        return &amp;userImpl{
+                repo: repo,
+                deps: deps,
+        }
+}</span>
+
+func (s *userImpl) RegisterUser(ctx context.Context, req *dto.RegisterUser) error <span class="cov0" title="0">{
+        genPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.MinCost)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">newUser := entity.User{
+                Id:        uuid.NewString(),
+                FullName:  req.FullName,
+                Email:     req.Email,
+                Password:  string(genPassword),
+                Role:      entity.TypeUser(req.Role),
+                CreatedAt: time.Now(),
+                UpdatedAt: time.Now(),
+        }
+        err = s.repo.UserRepository.Create(ctx, &amp;newUser)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *userImpl) LoginUser(ctx context.Context, req *dto.LoginUser) (string, error) <span class="cov0" title="0">{
+        user, err := s.repo.UserRepository.FindByEmail(ctx, req.Email)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">if user.Id == "" </span><span class="cov0" title="0">{
+                newError := "user is not found"
+                return "", errors.New(newError)
+        }</span>
+
+        // pengecekan password
+        <span class="cov0" title="0">if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil </span><span class="cov0" title="0">{
+                return "", errors.New("password invalid")
+        }</span>
+
+        <span class="cov0" title="0">auth, err := s.generateToken(user.Id, user.FullName, user.Email, string(user.Role))
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">return auth, nil</span>
+}
+
+func (s *userImpl) generateToken(userID, fullName, email, role string) (string, error) <span class="cov0" title="0">{
+        // Calculate expiration time
+        expirationTime := time.Now().Add(time.Duration(s.deps.Config.JwtExpireTime) * time.Hour)
+
+        claim := jwt.MapClaims{
+                "id":        userID,
+                "full_name": fullName,
+                "email":     email,
+                "role":      role,
+                "exp":       expirationTime.Unix(), // Add expiration time
+                "iat":       time.Now().Unix(),     // Add issued at time
+        }
+
+        // generate token using HS256 with claim
+        token := jwt.NewWithClaims(jwt.SigningMethodHS256, claim)
+
+        signedToken, err := token.SignedString([]byte(s.deps.Config.JwtSecret))
+
+        if err != nil </span><span class="cov0" title="0">{
+                return signedToken, err
+        }</span>
+
+        <span class="cov0" title="0">return signedToken, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package logger
+
+import (
+        "github.com/sirupsen/logrus"
+        "gopkg.in/natefinch/lumberjack.v2"
+)
+
+type (
+        Logger interface {
+                Info(...interface{})
+                Infof(string, ...interface{})
+                Debug(...interface{})
+                Debugf(string, ...interface{})
+                Error(...interface{})
+                Errorf(string, ...interface{})
+                Warning(...interface{})
+                Warningf(string, ...interface{})
+                Fatal(...interface{})
+                Fatalf(string, ...interface{})
+                Print(...interface{})
+                Printf(string, ...interface{})
+                Println(...interface{})
+                Instance() interface{}
+        }
+
+        Level     string
+        Formatter string
+
+        Option struct {
+                Level                       Level
+                LogFilePath                 string
+                Formatter                   Formatter
+                MaxSize, MaxBackups, MaxAge int
+                Compress                    bool
+        }
+
+        lumberjackHook struct {
+                lbj    *lumberjack.Logger
+                logrus *logrus.Logger
+        }
+
+        impl struct {
+                instance *logrus.Logger
+        }
+)
+
+const (
+        Info  Level = "INFO"
+        Debug Level = "DEBUG"
+        Error Level = "ERROR"
+
+        JSONFormatter Formatter = "JSON"
+        TextFormatter Formatter = "TEXT"
+)
+
+func (l *impl) Info(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Info(args...)
+}</span>
+
+func (l *impl) Infof(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Infof(format, args...)
+}</span>
+
+func (l *impl) Debug(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Debug(args...)
+}</span>
+
+func (l *impl) Debugf(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Debugf(format, args...)
+}</span>
+
+func (l *impl) Error(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Error(args...)
+}</span>
+
+func (l *impl) Errorf(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Errorf(format, args...)
+}</span>
+
+func (l *impl) Warning(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Warning(args...)
+}</span>
+
+func (l *impl) Warningf(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Warningf(format, args...)
+}</span>
+
+func (l *impl) Fatal(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Fatal(args...)
+}</span>
+
+func (l *impl) Fatalf(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Fatalf(format, args...)
+}</span>
+
+func (l *impl) Print(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Print(args...)
+}</span>
+
+func (l *impl) Println(args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Println(args...)
+}</span>
+
+func (l *impl) Printf(format string, args ...interface{}) <span class="cov0" title="0">{
+        l.instance.Printf(format, args...)
+}</span>
+
+func (l *impl) Instance() interface{} <span class="cov0" title="0">{
+        return l.instance
+}</span>
+func New(option *Option) (Logger, error) <span class="cov0" title="0">{
+        instance := logrus.New()
+
+        if option.Level == Info </span><span class="cov0" title="0">{
+                instance.Level = logrus.InfoLevel
+        }</span>
+
+        <span class="cov0" title="0">if option.Level == Debug </span><span class="cov0" title="0">{
+                instance.Level = logrus.DebugLevel
+        }</span>
+
+        <span class="cov0" title="0">if option.Level == Error </span><span class="cov0" title="0">{
+                instance.Level = logrus.ErrorLevel
+        }</span>
+
+        <span class="cov0" title="0">var formatter logrus.Formatter
+
+        if option.Formatter == JSONFormatter </span><span class="cov0" title="0">{
+                formatter = &amp;logrus.JSONFormatter{}
+        }</span> else<span class="cov0" title="0"> {
+                formatter = &amp;logrus.TextFormatter{}
+        }</span>
+
+        <span class="cov0" title="0">instance.Formatter = formatter
+        return &amp;impl{instance}, nil</span>
+}
+
+func (l *lumberjackHook) Levels() []logrus.Level <span class="cov0" title="0">{
+        return []logrus.Level{logrus.InfoLevel, logrus.DebugLevel, logrus.ErrorLevel}
+}</span>
+
+func (l *lumberjackHook) Fire(entry *logrus.Entry) error <span class="cov0" title="0">{
+        b, err := l.logrus.Formatter.Format(entry)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if _, err := l.lbj.Write(b); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package config
+
+import (
+        "os"
+
+        "github.com/joho/godotenv"
+        "github.com/kelseyhightower/envconfig"
+)
+
+func NewConfig(target interface{}) error <span class="cov0" title="0">{
+        var (
+                filename = os.Getenv("CONFIG_FILE")
+        )
+
+        if filename == "" </span><span class="cov0" title="0">{
+                filename = ".env"
+        }</span>
+
+        <span class="cov0" title="0">if _, err := os.Stat(filename); os.IsNotExist(err) </span><span class="cov0" title="0">{
+                if err := envconfig.Process("", target); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">return nil</span>
+        }
+
+        <span class="cov0" title="0">if err := godotenv.Load(filename); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if err := envconfig.Process("", target); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+type (
+        Configuration struct {
+                // - log config
+                LogLevel     string `envconfig:"LOG_LEVEL" default:"INFO"`
+                LogFormatter string `envconfig:"LOG_FORMATTER" default:"TEXT"`
+                LogMaxSize   int    `envconfig:"LOG_MAX_SIZE" default:"500"`
+                LogMaxBackup int    `envconfig:"LOG_MAX_BACKUP" default:"3"`
+                LogMaxAge    int    `envconfig:"LOG_MAX_BACKUP" default:"3"`
+                LogCompress  bool   `envconfig:"LOG_COMPRESS" default:"true"`
+
+                // - database
+                DbUser                  string `envconfig:"DB_USER" required:"true" default:"qwerty"`
+                DbPass                  string `envconfig:"DB_PASS" required:"true" default:"qwerty"`
+                DbName                  string `envconfig:"DB_NAME" required:"true" default:"db"`
+                DbHost                  string `envconfig:"DB_HOST" required:"true" default:"localhost"`
+                DbPort                  int    `envconfig:"DB_PORT" required:"true" default:"3306"`
+                DbMaxOpenConnection     int    `envconfig:"DB_MAX_OPEN_CONNECTION" required:"true" default:"32"`
+                DbMaxIdleConnection     int    `envconfig:"DB_MAX_IDLE_CONNECTION" required:"true" default:"8"`
+                DbMaxLifeTimeConnection string `envconfig:"DB_MAX_LIFE_TIME_CONNECTION" required:"true" default:"1h"`
+                EnableLogSqlQuery       bool   `envconfig:"LOG_SQL_QUERY" default:"false"`
+
+                // - JWT
+                JwtSecret     string `envconfig:"JWT_SECRET" required:"true" default:"your-secret-key"`
+                JwtExpireTime int    `envconfig:"JWT_EXPIRE_TIME" default:"24"` // in hours
+        }
+)
+
+func New() (*Configuration, error) <span class="cov0" title="0">{
+        var (
+                c = Configuration{}
+        )
+
+        if err := NewConfig(&amp;c); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return &amp;c, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package shared
+
+import (
+        "books-api/logger"
+        "net/http"
+        "strconv"
+
+        "go.uber.org/dig"
+        "gorm.io/gorm"
+
+        "books-api/shared/config"
+        "books-api/shared/pagination"
+)
+
+type (
+        Deps struct {
+                dig.In
+
+                DB     *gorm.DB
+                Config *config.Configuration
+                Logger logger.Logger
+
+                CustomValidator          *CustomValidator
+                NewPaginationFromRequest func(r *http.Request) *pagination.Pages
+        }
+)
+
+func Register(container *dig.Container) error <span class="cov0" title="0">{
+
+        if err := container.Provide(NewCustomValidator); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if err := container.Provide(func() func(r *http.Request) *pagination.Pages </span><span class="cov0" title="0">{
+                return func(r *http.Request) *pagination.Pages </span><span class="cov0" title="0">{
+                        // Example: get from query params
+                        page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+                        if page &lt;= 0 </span><span class="cov0" title="0">{
+                                page = 1
+                        }</span>
+
+                        <span class="cov0" title="0">pageSize, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
+                        if pageSize &lt;= 0 </span><span class="cov0" title="0">{
+                                pageSize = pagination.DefaultPageSize
+                        }</span>
+
+                        <span class="cov0" title="0">return pagination.New(page, pageSize)</span>
+                }
+        }); err != nil <span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package errors
+
+import (
+        "net/http"
+
+        "github.com/joomcode/errorx"
+)
+
+type (
+        ErrorDescription struct {
+                Code, HttpCode       int
+                Message, FullMessage string
+        }
+)
+
+var (
+        ErrCodeProperty     = errorx.RegisterProperty("code")
+        ErrHttpCodeProperty = errorx.RegisterProperty("httpcode")
+        ErrMessage          = errorx.RegisterProperty("message")
+        ErrNamespace        = errorx.NewNamespace("books-api")
+        ErrBase             = errorx.NewType(ErrNamespace, "base")
+
+        ErrSessionHeader = ErrBase.New("Authorization header is empty").WithProperty(ErrCodeProperty, 401).WithProperty(ErrHttpCodeProperty, 401)
+
+        // - session
+        ErrExpiredSession = ErrBase.New("session is already expired").WithProperty(ErrCodeProperty, 1000).WithProperty(ErrHttpCodeProperty, 401)
+        ErrSession        = ErrBase.New("unauthorized").WithProperty(ErrCodeProperty, 1002).WithProperty(ErrHttpCodeProperty, 401)
+
+        // - json
+        ErrJsonMarshal   = ErrBase.New("failed marshal to json").WithProperty(ErrCodeProperty, 1003).WithProperty(ErrHttpCodeProperty, 400)
+        ErrJsonUnmarshal = ErrBase.New("failed unmarshal from json").WithProperty(ErrCodeProperty, 1003).WithProperty(ErrHttpCodeProperty, 400)
+
+        // - validation
+        ErrValidation = ErrBase.New("failed to validate request body").WithProperty(ErrCodeProperty, 1004).WithProperty(ErrHttpCodeProperty, 400)
+
+        ErrRecordNotFound          = ErrBase.New("resource not found").WithProperty(ErrCodeProperty, 4004).WithProperty(ErrHttpCodeProperty, 404)
+        ErrRecordNotFoundRecipient = ErrBase.New("resource not found recipient").WithProperty(ErrCodeProperty, 4034).WithProperty(ErrHttpCodeProperty, 404)
+        ErrRecordNotFoundTransfer  = ErrBase.New("resource not found transfer").WithProperty(ErrCodeProperty, 4014).WithProperty(ErrHttpCodeProperty, 404)
+        ErrRecordNotFoundSender    = ErrBase.New("resource not found sender").WithProperty(ErrCodeProperty, 4024).WithProperty(ErrHttpCodeProperty, 404)
+        ErrRecordTotal             = ErrBase.New("your balance is not enough").WithProperty(ErrCodeProperty, 4044).WithProperty(ErrHttpCodeProperty, 404)
+
+        //ErrBindingRequest is
+        ErrBindingRequest = func(errMessage string) error <span class="cov0" title="0">{
+                return ErrBase.New("Error binding request : "+errMessage).WithProperty(ErrCodeProperty, 4006).WithProperty(ErrHttpCodeProperty, http.StatusBadRequest)
+        }</span>
+
+        //ErrValidationRequest is
+        ErrValidationRequest = func(errMessage string) error <span class="cov0" title="0">{
+                return ErrBase.New(errMessage).WithProperty(ErrCodeProperty, 4007).WithProperty(ErrHttpCodeProperty, http.StatusBadRequest)
+        }</span>
+)
+
+func WrapErr(err error, message string) *errorx.Error <span class="cov0" title="0">{
+        return errorx.Decorate(err, message)
+}</span>
+
+func ExtractError(err error) ErrorDescription <span class="cov0" title="0">{
+        var (
+                e, ok = err.(*errorx.Error)
+        )
+
+        if ok </span><span class="cov0" title="0">{
+                if ErrNamespace.IsNamespaceOf(e.Type()) </span><span class="cov0" title="0">{
+                        code, httpcode := 0, 0
+                        c, ok := errorx.ExtractProperty(e, ErrCodeProperty)
+
+                        if ok </span><span class="cov0" title="0">{
+                                code = c.(int)
+                        }</span> else<span class="cov0" title="0"> {
+                                code = 500
+                        }</span>
+
+                        <span class="cov0" title="0">hc, ok := errorx.ExtractProperty(e, ErrHttpCodeProperty)
+
+                        if ok </span><span class="cov0" title="0">{
+                                httpcode = hc.(int)
+                        }</span> else<span class="cov0" title="0"> {
+                                httpcode = 500
+                        }</span>
+
+                        <span class="cov0" title="0">return ErrorDescription{code, httpcode, e.Message(), e.Error()}</span>
+                }
+        }
+
+        <span class="cov0" title="0">return ErrorDescription{
+                Code:        500,
+                HttpCode:    500,
+                Message:     "internal server error",
+                FullMessage: err.Error(),
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">// Package pagination provides support for pagination requests and responses.
+package pagination
+
+import "fmt"
+
+var (
+        // DefaultPageSize specifies the default page size
+        DefaultPageSize = 10
+        // MaxPageSize specifies the maximum page size
+        MaxPageSize = 1000
+        // PageVar specifies the query parameter name for page number
+        PageVar = "page"
+        // PageSizeVar specifies the query parameter name for page size
+        PageSizeVar = "per_page"
+
+        // default limit 10
+        LIMIT = 10
+
+        // default max limit 1000
+        MAX_LIMIT = 1000
+
+        // default offset 1
+        OFFSET = 1
+)
+
+// Pages represents a paginated list of data items.
+type Pages struct {
+        Pagination
+        Items interface{} `json:"items"`
+}
+
+// Pagination contains pagination information
+type Pagination struct {
+        Page       int `json:"page"`
+        PerPage    int `json:"per_page"`
+        PageCount  int `json:"total_page"`
+        TotalCount int `json:"total_data"`
+}
+
+type ResponsePagination struct {
+        Offset    int         `json:"page"`
+        Limit     int         `json:"per_page"`
+        TotalPage int         `json:"total_page"`
+        TotalData int         `json:"total_data"`
+        Items     interface{} `json:"items"`
+}
+
+func New(page, perPage int) *Pages <span class="cov0" title="0">{
+        if perPage &lt;= 0 </span><span class="cov0" title="0">{
+                perPage = DefaultPageSize
+        }</span>
+        <span class="cov0" title="0">if perPage &gt; MaxPageSize </span><span class="cov0" title="0">{
+                perPage = MaxPageSize
+        }</span>
+        <span class="cov0" title="0">if page &lt; 1 </span><span class="cov0" title="0">{
+                page = 1
+        }</span>
+
+        <span class="cov0" title="0">return &amp;Pages{
+                Pagination: Pagination{
+                        Page:    page,
+                        PerPage: perPage,
+                },
+        }</span>
+}
+
+// SetData sets list of the data and set count of page and data
+func (p *Pages) SetData(data interface{}, total int) <span class="cov0" title="0">{
+        pageCount := -1
+        if total &gt;= 0 </span><span class="cov0" title="0">{
+                pageCount = (total + p.PerPage - 1) / p.PerPage
+        }</span>
+
+        <span class="cov0" title="0">p.PageCount = pageCount
+        p.TotalCount = total
+        p.Items = data</span>
+}
+
+func (p *Pages) Offset() int <span class="cov0" title="0">{
+        return (p.Page - 1) * p.PerPage
+}</span>
+
+// Limit returns the LIMIT value that can be used in a SQL statement.
+func (p *Pages) Limit() int <span class="cov0" title="0">{
+        fmt.Println(p.PerPage)
+        return p.PerPage
+}</span>
+</pre>
+		
+		<pre class="file" id="file23" style="display: none">package shared
+
+import (
+        "books-api/shared/errors"
+
+        "github.com/labstack/echo"
+)
+
+type (
+        BooksApiContext struct {
+                echo.Context
+        }
+        // Success represents a successful API response
+        // @Description Standard success response structure
+        Success struct {
+                Code    int         `json:"code" example:"200" description:"Response code"`
+                Message string      `json:"message" example:"success" description:"Response message"`
+                Data    interface{} `json:"data" description:"Response data"`
+                Meta    interface{} `json:"meta,omitempty" description:"Additional metadata (e.g., pagination info)"`
+        }
+
+        // Failed represents a failed API response
+        // @Description Standard error response structure
+        Failed struct {
+                Code    int    `json:"code" example:"400" description:"Error code"`
+                Message string `json:"message" example:"failed" description:"Response message"`
+                Error   string `json:"error" example:"Invalid request parameters" description:"Error message"`
+        }
+)
+
+func (sc *BooksApiContext) Success(data interface{}) error <span class="cov0" title="0">{
+        return sc.JSON(200, Success{
+                Code:    200,
+                Message: "success",
+                Data:    data,
+        })
+}</span>
+
+func (sc *BooksApiContext) SuccessWithMeta(data, meta interface{}) error <span class="cov0" title="0">{
+        return sc.JSON(200, Success{
+                Code:    200,
+                Message: "success",
+                Data:    data,
+                Meta:    meta,
+        })
+}</span>
+
+func (sc *BooksApiContext) Fail(err error) error <span class="cov0" title="0">{
+        var (
+                ed = errors.ExtractError(err)
+        )
+
+        return sc.JSON(ed.HttpCode, Failed{
+                Code:    ed.Code,
+                Message: "failed",
+                Error:   ed.Message,
+        })
+}</span>
+
+func NewEmptyContext(parent echo.Context) *BooksApiContext <span class="cov0" title="0">{
+        return &amp;BooksApiContext{parent}
+}</span>
+</pre>
+		
+		<pre class="file" id="file24" style="display: none">package shared
+
+import (
+        "github.com/go-playground/validator/v10"
+)
+
+type (
+        CustomValidator struct {
+                validator *validator.Validate
+        }
+)
+
+func (cv *CustomValidator) Validate(i interface{}) error <span class="cov0" title="0">{
+        return cv.validator.Struct(i)
+}</span>
+
+func NewCustomValidator() (*CustomValidator, error) <span class="cov0" title="0">{
+        customValidator := validator.New()
+
+        return &amp;CustomValidator{validator: customValidator}, nil
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
